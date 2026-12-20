@@ -1,0 +1,60 @@
+name: Bug report
+description: Something behaves incorrectly
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please **never** paste API keys, tokens or private
+        data — `agentforge-x doctor` already redacts your key.
+  - type: input
+    id: version
+    attributes:
+      label: AgentForge-X version
+      description: Output of `agentforge-x --version`
+      placeholder: agentforge-x 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Python / OS
+      placeholder: Python 3.12.3, Ubuntu 24.04
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options:
+        - ollama
+        - openai (or compatible)
+        - fake
+        - not provider-related
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      placeholder: llama3.1
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact command or the smallest script that shows the problem.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / trace
+      description: A short snippet of stderr or of a `--trace` file, with secrets removed.
+      render: text

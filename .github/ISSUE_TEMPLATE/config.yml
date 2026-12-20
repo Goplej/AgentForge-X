@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/Goplej/AgentForge-X/security/advisories/new
+    about: Please report security issues privately, never in a public issue.
+  - name: Question or idea
+    url: https://github.com/Goplej/AgentForge-X/discussions
+    about: Ask usage questions or float ideas before opening an issue.
