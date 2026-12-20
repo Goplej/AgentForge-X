@@ -1,0 +1,7 @@
+# Default owner for everything in the repo.
+* @Goplej
+
+# Security-sensitive paths get explicit review.
+/src/agentforge_x/tools/ @Goplej
+/SECURITY.md @Goplej
+/.github/workflows/ @Goplej
