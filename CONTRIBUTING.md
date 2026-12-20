@@ -9,11 +9,14 @@ large ones, and it stays dependency-free on purpose.
 git clone https://github.com/Goplej/AgentForge-X.git
 cd AgentForge-X
 python -m pip install -e ".[dev]"
+pre-commit install          # runs ruff + hygiene hooks on every commit
 python -m unittest discover -s tests -v
-ruff check .
+ruff check . && ruff format --check .
 ```
 
-No model or API key is needed: the suite uses the offline providers.
+No model or API key is needed: the suite uses the offline providers. pytest also
+works if you prefer it (`python -m pytest`), but `unittest` is the baseline so the
+suite runs on a bare interpreter.
 
 ## Ground rules
 
