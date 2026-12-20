@@ -1,7 +1,7 @@
 """Record a trace of a run: inspect every step, tool call and token count.
 
-    python examples/tracing.py
-    cat traces/demo.jsonl | head -3
+python examples/tracing.py
+cat traces/demo.jsonl | head -3
 """
 
 from __future__ import annotations

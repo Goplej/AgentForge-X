@@ -30,7 +30,9 @@ def build_registry() -> ToolRegistry:
 
 
 def tool_call_message(name: str, arguments: dict[str, Any], call_id: str = "call_1") -> Message:
-    return Message(role="assistant", tool_calls=[ToolCall(id=call_id, name=name, arguments=arguments)])
+    return Message(
+        role="assistant", tool_calls=[ToolCall(id=call_id, name=name, arguments=arguments)]
+    )
 
 
 class AgentLoopTests(unittest.TestCase):
@@ -119,10 +121,14 @@ class AgentLoopTests(unittest.TestCase):
         from agentforge_x.types import Completion
 
         provider = ScriptedProvider(
-            Completion(message=tool_call_message("add", {"a": 1, "b": 1}),
-                       usage={"prompt_tokens": 10, "completion_tokens": 2}),
-            Completion(message=Message(role="assistant", content="done"),
-                       usage={"prompt_tokens": 5, "completion_tokens": 3}),
+            Completion(
+                message=tool_call_message("add", {"a": 1, "b": 1}),
+                usage={"prompt_tokens": 10, "completion_tokens": 2},
+            ),
+            Completion(
+                message=Message(role="assistant", content="done"),
+                usage={"prompt_tokens": 5, "completion_tokens": 3},
+            ),
         )
         agent = Agent(provider=provider, tools=build_registry())
         result = agent.run("count tokens")

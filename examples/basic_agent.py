@@ -1,6 +1,6 @@
 """Offline demo: runs with no model, no network, no API key.
 
-    python examples/basic_agent.py
+python examples/basic_agent.py
 """
 
 from __future__ import annotations
@@ -18,9 +18,7 @@ def main() -> None:
 
     # A scripted provider replays a fixed conversation: one tool call, then an
     # answer. Real providers (Ollama, OpenAI-compatible) are drop-in swaps.
-    provider = ScriptedProvider.tool_then_final(
-        "add", {"a": 19, "b": 23}, "The answer is 42."
-    )
+    provider = ScriptedProvider.tool_then_final("add", {"a": 19, "b": 23}, "The answer is 42.")
 
     agent = Agent(
         provider=provider,

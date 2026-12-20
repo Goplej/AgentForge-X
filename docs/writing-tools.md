@@ -8,6 +8,7 @@ from agentforge_x import ToolRegistry
 
 registry = ToolRegistry()
 
+
 @registry.tool()
 def convert_currency(amount: float, from_currency: str, to_currency: str) -> float:
     """Convert an amount between two currencies.
@@ -97,10 +98,11 @@ To test how the *agent* uses a tool, script the conversation:
 ```python
 from agentforge_x import Agent, ScriptedProvider
 
-provider = ScriptedProvider.tool_then_final("convert_currency",
-                                            {"amount": 10, "from_currency": "EUR",
-                                             "to_currency": "UAH"},
-                                            "That is 440 UAH.")
+provider = ScriptedProvider.tool_then_final(
+    "convert_currency",
+    {"amount": 10, "from_currency": "EUR", "to_currency": "UAH"},
+    "That is 440 UAH.",
+)
 result = Agent(provider=provider, tools=registry).run("10 EUR in UAH?")
 assert result.tool_results[0].content == "440.0"
 ```

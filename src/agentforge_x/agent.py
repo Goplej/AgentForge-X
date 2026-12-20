@@ -99,8 +99,13 @@ class Agent:
         model = getattr(self.provider, "model", "")
 
         self.conversation.add(Message(role="user", content=prompt))
-        self._emit("run_start", prompt=prompt, provider=self.provider.name, model=model,
-                   max_steps=steps_allowed)
+        self._emit(
+            "run_start",
+            prompt=prompt,
+            provider=self.provider.name,
+            model=model,
+            max_steps=steps_allowed,
+        )
 
         usage: dict[str, int] = {}
         tool_results: list[ToolResult] = []

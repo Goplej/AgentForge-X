@@ -129,9 +129,7 @@ class HttpIntegrationTests(unittest.TestCase):
     def test_unreachable_server_raises_provider_error(self) -> None:
         from agentforge_x.errors import ProviderError
 
-        provider = OllamaProvider(
-            "llama3.1", base_url="http://127.0.0.1:9", timeout_s=1, retries=0
-        )
+        provider = OllamaProvider("llama3.1", base_url="http://127.0.0.1:9", timeout_s=1, retries=0)
         with self.assertRaises(ProviderError):
             self.build_agent(provider).run("hello")
 

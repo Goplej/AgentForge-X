@@ -26,8 +26,9 @@ class UsageError(AgentForgeError):
 class ProviderError(AgentForgeError):
     """A model provider failed: network error, HTTP error or malformed reply."""
 
-    def __init__(self, message: str, *, provider: str = "", status_code: int | None = None,
-                 body: str = "") -> None:
+    def __init__(
+        self, message: str, *, provider: str = "", status_code: int | None = None, body: str = ""
+    ) -> None:
         super().__init__(message)
         self.provider = provider
         self.status_code = status_code

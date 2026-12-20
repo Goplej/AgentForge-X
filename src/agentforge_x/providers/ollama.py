@@ -77,9 +77,7 @@ class OllamaProvider:
         data = self.client.post("/api/chat", payload)
         raw_message = data.get("message")
         if not isinstance(raw_message, dict):
-            raise ProviderError(
-                "Ollama reply is missing the 'message' object", provider=self.name
-            )
+            raise ProviderError("Ollama reply is missing the 'message' object", provider=self.name)
 
         calls: list[ToolCall] = []
         for index, raw_call in enumerate(raw_message.get("tool_calls") or []):

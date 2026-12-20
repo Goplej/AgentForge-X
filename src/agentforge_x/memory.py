@@ -77,11 +77,9 @@ class Conversation:
             return
         # Never trim away the leading system message if there is one.
         system = (
-            [self._messages[0]]
-            if self._messages and self._messages[0].role == "system"
-            else []
+            [self._messages[0]] if self._messages and self._messages[0].role == "system" else []
         )
-        body = self._messages[len(system):]
+        body = self._messages[len(system) :]
         budget = max(self.max_messages - len(system), 1)
         kept = body[-budget:]
         # Drop tool answers whose requesting assistant message was trimmed.

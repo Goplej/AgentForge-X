@@ -310,8 +310,9 @@ class ToolRegistry:
         for key, value in args.items():
             if key not in accepted:
                 continue
-            prepared[key] = _coerce(value, hints.get(key, signature.parameters[key].annotation),
-                                    tool=spec.name, arg=key)
+            prepared[key] = _coerce(
+                value, hints.get(key, signature.parameters[key].annotation), tool=spec.name, arg=key
+            )
 
         required = [
             p.name
@@ -321,9 +322,7 @@ class ToolRegistry:
         ]
         missing = [name for name in required if name not in prepared]
         if missing:
-            raise ToolError(
-                f"{spec.name}: missing required argument(s): {', '.join(missing)}"
-            )
+            raise ToolError(f"{spec.name}: missing required argument(s): {', '.join(missing)}")
 
         notes = f"ignored unknown argument(s): {', '.join(unknown)}" if unknown else ""
         return prepared, notes
