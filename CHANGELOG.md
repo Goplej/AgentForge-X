@@ -6,6 +6,14 @@ the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `groq` provider preset: any OpenAI-compatible endpoint can be added with one
+  line in `OPENAI_COMPATIBLE_PROVIDERS` (base URL + accepted key variables);
+  `KNOWN_PROVIDERS`, default URLs, key resolution and CLI choices derive from it.
+- `.pre-commit-config.yaml` (ruff + hygiene hooks) and `pre-commit` in the `dev`
+  extra, so local commits run the same checks as CI.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added
@@ -29,7 +37,7 @@ the project adheres to [Semantic Versioning](https://semver.org/).
 - `JsonlTracer` with credential redaction; `NullTracer` by default.
 - CLI: `run`, `chat`, `tools`, `doctor`, `init`, `--version`, `--json`, `--trace`.
 - Python 3.11+ (stdlib `tomllib` for TOML configuration; no extra dependency).
-- 173 offline `unittest` tests, Ruff lint configuration, GitHub Actions CI across
+- 178 offline `unittest` tests, Ruff lint configuration, GitHub Actions CI across
   Python 3.10–3.13.
 - Documentation: README (EN/RU), architecture, provider guide, tool guide, ADR 0001,
   security policy, contributing guide.

@@ -47,16 +47,18 @@ from agentforge_x import Agent, OllamaProvider, ToolRegistry
 
 registry = ToolRegistry()
 
+
 @registry.tool()
 def word_count(text: str) -> dict:
     "Count words and characters in a string."
     return {"words": len(text.split()), "characters": len(text)}
 
+
 agent = Agent(provider=OllamaProvider(model="llama3.1"), tools=registry)
 result = agent.run("How many words are in: the quick brown fox?")
 
 print(result.answer)
-print([r.content for r in result.tool_results])   # what the tools actually returned
+print([r.content for r in result.tool_results])  # what the tools actually returned
 ```
 
 The tool's JSON schema sent to the model is derived from the type hints and the
@@ -105,15 +107,17 @@ workspace_root = "."
 ```
 
 Every key has an `AGENTFORGE_*` environment variable, e.g. `AGENTFORGE_MODEL`,
-`AGENTFORGE_API_KEY`. The OpenAI-compatible provider also accepts the usual
-`OPENAI_API_KEY`. Secrets belong in `.env`, which is git-ignored.
+`AGENTFORGE_API_KEY`. OpenAI-compatible providers also accept their conventional
+variables (`OPENAI_API_KEY`, `GROQ_API_KEY`). Secrets belong in `.env`, which is
+git-ignored.
 
 ## Providers
 
 | Provider | Use case | Notes |
 | --- | --- | --- |
 | `ollama` | Local models, default | No API key; tool calling needs a model that supports it (`llama3.1`, `qwen2.5`, ...). |
-| `openai` | OpenAI and anything compatible (vLLM, LM Studio, OpenRouter, Groq) | Set `base_url` for non-OpenAI endpoints. |
+| `openai` | OpenAI and anything compatible (vLLM, LM Studio, OpenRouter) | Set `base_url` for non-OpenAI endpoints. |
+| `groq` | Groq (OpenAI-compatible, very fast) | Preset: `base_url` and `GROQ_API_KEY` are handled for you. |
 | `fake` | Demos, tests, CI | Deterministic echo; never touches the network. |
 
 ## Reliability semantics
@@ -146,7 +150,7 @@ are replaced with `***redacted***` before writing.
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m unittest discover -s tests -v   # 173 tests, ~3 s, fully offline
+python -m unittest discover -s tests -v   # 178 tests, ~4 s, fully offline
 ruff check .
 ```
 

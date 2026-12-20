@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from agentforge_x.config import discover_config_file, load_settings
 from agentforge_x.errors import ConfigError
@@ -21,13 +23,17 @@ class DefaultsTests(unittest.TestCase):
         self.assertEqual(settings.resolved_base_url(), "http://localhost:11434")
 
     def test_openai_default_base_url(self) -> None:
-        settings = load_settings(env={}, cwd=Path(tempfile.gettempdir()),
-                                 overrides={"provider": "openai", "api_key": "k"})
+        settings = load_settings(
+            env={},
+            cwd=Path(tempfile.gettempdir()),
+            overrides={"provider": "openai", "api_key": "k"},
+        )
         self.assertEqual(settings.resolved_base_url(), "https://api.openai.com/v1")
 
     def test_explicit_base_url_is_used_and_stripped(self) -> None:
-        settings = load_settings(env={}, cwd=Path(tempfile.gettempdir()),
-                                 overrides={"base_url": "http://host:1234/v1/"})
+        settings = load_settings(
+            env={}, cwd=Path(tempfile.gettempdir()), overrides={"base_url": "http://host:1234/v1/"}
+        )
         self.assertEqual(settings.resolved_base_url(), "http://host:1234/v1")
 
 
@@ -155,9 +161,14 @@ class ValidationTests(unittest.TestCase):
             load_settings(env={}, overrides={"timeout_s": 0})
 
     def test_openai_requires_api_key(self) -> None:
-        with self.assertRaises(ConfigError) as ctx:
+        with mock.patch.dict(os.environ, {}, clear=True), self.assertRaises(ConfigError) as ctx:
             load_settings(env={}, overrides={"provider": "openai"})
         self.assertIn("API key", str(ctx.exception))
+
+    def test_groq_requires_api_key(self) -> None:
+        with mock.patch.dict(os.environ, {}, clear=True), self.assertRaises(ConfigError) as ctx:
+            load_settings(env={}, overrides={"provider": "groq"})
+        self.assertIn("GROQ_API_KEY", str(ctx.exception))
 
     def test_openai_accepts_agentforge_api_key(self) -> None:
         settings = load_settings(
@@ -186,6 +197,24 @@ class ProviderWiringTests(unittest.TestCase):
         provider = build_provider(settings)
         self.assertIsInstance(provider, OpenAICompatProvider)
         self.assertEqual(provider.client.headers["Authorization"], "Bearer sk-1")
+
+    def test_builds_groq_preset(self) -> None:
+        from agentforge_x.config import build_provider
+
+        settings = load_settings(env={}, overrides={"provider": "groq", "api_key": "gsk-1"})
+        self.assertEqual(settings.resolved_base_url(), "https://api.groq.com/openai/v1")
+        provider = build_provider(settings)
+        self.assertIsInstance(provider, OpenAICompatProvider)
+        self.assertEqual(provider.name, "groq")
+        self.assertEqual(provider.client.headers["Authorization"], "Bearer gsk-1")
+
+    def test_groq_reads_its_conventional_env_var(self) -> None:
+        from agentforge_x.config import build_provider
+
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "gsk-env"}, clear=True):
+            settings = load_settings(env={}, overrides={"provider": "groq"})
+            provider = build_provider(settings)
+        self.assertEqual(provider.client.headers["Authorization"], "Bearer gsk-env")
 
     def test_builds_fake(self) -> None:
         from agentforge_x.config import build_provider

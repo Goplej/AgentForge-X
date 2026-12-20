@@ -28,12 +28,14 @@ class OpenAICompatProvider:
         timeout_s: float = 60.0,
         retries: int = 2,
         client: HttpJsonClient | None = None,
+        name: str = "openai",
     ) -> None:
         self.model = model
+        self.name = name
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         self.client = client or HttpJsonClient(
             base_url=base_url,
-            provider=self.name,
+            provider=name,
             timeout_s=timeout_s,
             retries=retries,
             headers=headers,

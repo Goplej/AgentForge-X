@@ -23,11 +23,19 @@ from .providers.openai_compat import DEFAULT_OPENAI_URL, OpenAICompatProvider
 
 ENV_PREFIX = "AGENTFORGE_"
 CONFIG_FILENAMES = (".agentforge.toml", "agentforge.toml", ".agentforge.json", "agentforge.json")
-KNOWN_PROVIDERS = ("ollama", "openai", "fake")
+
+#: Providers that speak the OpenAI wire format, with their default base URL and
+#: the environment variables that may hold an API key (checked in order).
+OPENAI_COMPATIBLE_PROVIDERS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "openai": (DEFAULT_OPENAI_URL, ("AGENTFORGE_API_KEY", "OPENAI_API_KEY")),
+    "groq": ("https://api.groq.com/openai/v1", ("AGENTFORGE_API_KEY", "GROQ_API_KEY")),
+}
+
+KNOWN_PROVIDERS = ("ollama", *OPENAI_COMPATIBLE_PROVIDERS, "fake")
 
 DEFAULT_BASE_URLS = {
     "ollama": DEFAULT_OLLAMA_URL,
-    "openai": DEFAULT_OPENAI_URL,
+    **{name: url for name, (url, _) in OPENAI_COMPATIBLE_PROVIDERS.items()},
 }
 
 
@@ -72,8 +80,15 @@ def _coerce(key: str, value: Any) -> Any:
             return float(value)
     except (TypeError, ValueError) as exc:
         raise ConfigError(f"Setting {key!r} must be numeric, got {value!r}") from exc
-    if key in ("trace_path", "system_prompt", "api_key", "base_url", "provider", "model",
-               "workspace_root"):
+    if key in (
+        "trace_path",
+        "system_prompt",
+        "api_key",
+        "base_url",
+        "provider",
+        "model",
+        "workspace_root",
+    ):
         return None if value is None else str(value)
     return value
 
@@ -89,9 +104,7 @@ def _read_config_file(path: Path) -> dict[str, Any]:
         elif path.suffix == ".json":
             data = json.loads(text)
         else:
-            raise ConfigError(
-                f"Unsupported config format {path.suffix!r}; use .toml or .json"
-            )
+            raise ConfigError(f"Unsupported config format {path.suffix!r}; use .toml or .json")
     except (tomllib.TOMLDecodeError, json.JSONDecodeError) as exc:
         raise ConfigError(f"Invalid config file {path}: {exc}") from exc
     if not isinstance(data, dict):
@@ -128,6 +141,22 @@ def _env_values(env: Mapping[str, str]) -> dict[str, Any]:
     return values
 
 
+def api_key_for(settings: Settings) -> str:
+    """Resolve the API key for an OpenAI-compatible provider.
+
+    ``AGENTFORGE_API_KEY`` (already merged into ``settings.api_key``) wins, then
+    the provider's own conventional variable, e.g. ``GROQ_API_KEY``.
+    """
+    if settings.api_key:
+        return settings.api_key
+    _, env_names = OPENAI_COMPATIBLE_PROVIDERS.get(settings.provider, ("", ()))
+    for name in env_names:
+        value = os.environ.get(name)
+        if value:
+            return value
+    return ""
+
+
 def validate(settings: Settings) -> Settings:
     """Normalise and check settings; raises :class:`ConfigError` when invalid."""
     provider = settings.provider.strip().lower()
@@ -145,10 +174,13 @@ def validate(settings: Settings) -> Settings:
         raise ConfigError(f"max_steps must be >= 1, got {settings.max_steps}")
     if settings.timeout_s <= 0:
         raise ConfigError(f"timeout_s must be > 0, got {settings.timeout_s}")
-    if provider == "openai" and not (settings.api_key or os.environ.get("OPENAI_API_KEY")):
-        raise ConfigError(
-            "The openai provider needs an API key: set AGENTFORGE_API_KEY or OPENAI_API_KEY"
-        )
+    if provider in OPENAI_COMPATIBLE_PROVIDERS:
+        _, env_names = OPENAI_COMPATIBLE_PROVIDERS[provider]
+        if not api_key_for(replace(settings, provider=provider)):
+            raise ConfigError(
+                f"The {provider} provider needs an API key: set "
+                f"AGENTFORGE_API_KEY or {' or '.join(env_names[1:])}"
+            )
     return replace(settings, provider=provider, model=settings.model.strip())
 
 
@@ -185,20 +217,17 @@ def build_provider(settings: Settings) -> Provider:
     """Instantiate the provider described by ``settings``."""
     base_url = settings.resolved_base_url()
     if settings.provider == "ollama":
-        return OllamaProvider(
-            model=settings.model, base_url=base_url, timeout_s=settings.timeout_s
-        )
-    if settings.provider == "openai":
-        api_key = settings.api_key or os.environ.get("OPENAI_API_KEY", "")
+        return OllamaProvider(model=settings.model, base_url=base_url, timeout_s=settings.timeout_s)
+    if settings.provider in OPENAI_COMPATIBLE_PROVIDERS:
         return OpenAICompatProvider(
             model=settings.model,
             base_url=base_url,
-            api_key=api_key,
+            api_key=api_key_for(settings),
             timeout_s=settings.timeout_s,
+            name=settings.provider,
         )
     if settings.provider == "fake":
         return EchoProvider(model=settings.model)
     raise ConfigError(
-        f"Cannot build provider {settings.provider!r}. "
-        f"Choose one of: {', '.join(KNOWN_PROVIDERS)}"
+        f"Cannot build provider {settings.provider!r}. Choose one of: {', '.join(KNOWN_PROVIDERS)}"
     )

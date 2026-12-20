@@ -12,7 +12,7 @@ from typing import Any
 
 from . import __version__
 from .agent import Agent
-from .config import build_provider, load_settings
+from .config import KNOWN_PROVIDERS, api_key_for, build_provider, load_settings
 from .errors import AgentForgeError, ConfigError
 from .tools.builtin import make_builtin_registry
 from .tracing import JsonlTracer, NullTracer, Tracer
@@ -22,9 +22,7 @@ PROG = "agentforge-x"
 
 def _add_common(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--config", type=Path, help="Path to .agentforge.toml/.json")
-    parser.add_argument(
-        "--provider", choices=("ollama", "openai", "fake"), help="Override provider"
-    )
+    parser.add_argument("--provider", choices=KNOWN_PROVIDERS, help="Override provider")
     parser.add_argument("--model", help="Override model name")
     parser.add_argument("--base-url", dest="base_url", help="Override provider base URL")
     parser.add_argument("--max-steps", dest="max_steps", type=int, help="Tool-call budget")
@@ -98,8 +96,10 @@ def _make_agent(args: argparse.Namespace) -> Agent:
 
 def _print_tool_activity(kind: str, payload: dict[str, Any]) -> None:
     if kind == "tool_call":
-        print(f"  -> {payload['name']}({json.dumps(payload['arguments'], ensure_ascii=False)})",
-              file=sys.stderr)
+        print(
+            f"  -> {payload['name']}({json.dumps(payload['arguments'], ensure_ascii=False)})",
+            file=sys.stderr,
+        )
     elif kind == "tool_result":
         flag = "error" if payload.get("is_error") else "ok"
         preview = str(payload.get("content", "")).replace("\n", " ")[:120]
@@ -168,7 +168,10 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     print(f"python        {platform.python_version()} ({platform.system()} {platform.machine()})")
     print(f"cwd           {Path.cwd()}")
     print(f"workspace     {workspace.resolve()}")
+    resolved_key = api_key_for(settings)
     for key, value in settings.as_dict().items():
+        if key == "api_key" and not value and resolved_key:
+            value = "***set*** (from environment)"
         print(f"{key:<13} {value}")
     provider = build_provider(settings)
     ok, detail = provider.health_check()

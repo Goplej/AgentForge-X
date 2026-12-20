@@ -84,9 +84,7 @@ class RunCommandTests(CliTestCase):
 
     def test_run_writes_trace_file(self) -> None:
         trace = self.cwd / "traces" / "run.jsonl"
-        code, _, _ = self.run_cli(
-            "run", "trace me", "--provider", "fake", "--trace", str(trace)
-        )
+        code, _, _ = self.run_cli("run", "trace me", "--provider", "fake", "--trace", str(trace))
         self.assertEqual(code, 0)
         self.assertTrue(trace.exists())
         events = [json.loads(line) for line in trace.read_text().splitlines()]
@@ -148,6 +146,21 @@ class DoctorCommandTests(CliTestCase):
         self.assertEqual(code, 0)
         self.assertNotIn("sk-super-secret", out)
         self.assertIn("***set***", out)
+
+    def test_doctor_reports_an_env_api_key_as_set(self) -> None:
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "gsk-super-secret"}):
+            code, out, _ = self.run_cli(
+                "doctor",
+                "--provider",
+                "groq",
+                "--model",
+                "m",
+                "--base-url",
+                "http://127.0.0.1:9",
+            )
+        self.assertEqual(code, 1)
+        self.assertIn("***set*** (from environment)", out)
+        self.assertNotIn("gsk-super-secret", out)
 
     def test_doctor_unreachable_provider_fails(self) -> None:
         code, out, _ = self.run_cli(

@@ -13,7 +13,7 @@
 - **Безопасные инструменты** — схема генерируется из аннотаций типов, ошибка инструмента
   возвращается модели, а файловые инструменты ограничены рабочей папкой (выход через `..` и симлинки запрещён).
 - **Тестируемость** — `ScriptedProvider` воспроизводит точный сценарий диалога:
-  173 теста проходят без сети, без модели и без API-ключа.
+  178 тестов проходят без сети, без модели и без API-ключа.
 - **Трассировка** — каждый запуск можно записать в JSONL; ключи вида `api_key`/`token` вырезаются.
 
 ## Быстрый старт
@@ -38,10 +38,12 @@ from agentforge_x import Agent, OllamaProvider, ToolRegistry
 
 registry = ToolRegistry()
 
+
 @registry.tool()
 def word_count(text: str) -> dict:
     "Посчитать слова и символы в тексте."
     return {"words": len(text.split()), "characters": len(text)}
+
 
 agent = Agent(provider=OllamaProvider(model="llama3.1"), tools=registry)
 print(agent.run("Сколько слов в: the quick brown fox?").answer)

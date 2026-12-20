@@ -24,7 +24,8 @@ and traces do not need provider-specific branches.
 | Name | Endpoint | Key required | Notes |
 | --- | --- | --- | --- |
 | `ollama` | `POST /api/chat` | No | Tool calls arrive as objects; tool results are sent back with `tool_name`. |
-| `openai` | `POST /chat/completions` | Yes | Works with vLLM, LM Studio, OpenRouter, Groq — set `base_url`. |
+| `openai` | `POST /chat/completions` | Yes | Works with vLLM, LM Studio, OpenRouter — set `base_url`. |
+| `groq` | `POST /chat/completions` | Yes (`GROQ_API_KEY`) | Preset of the OpenAI-compatible provider: `https://api.groq.com/openai/v1`. |
 | `fake` | none | No | Deterministic echo, for demos and CI. |
 
 ### Ollama specifics
@@ -85,8 +86,20 @@ class MyProvider:
         return True, "reachable"
 ```
 
-Then register it in `config.build_provider` (one `if` branch) and add the name to
-`KNOWN_PROVIDERS`. Both are covered by tests in `tests/test_config.py`.
+Then either register it in `config.build_provider` (one `if` branch), or — if it
+speaks the OpenAI wire format — add one line to `OPENAI_COMPATIBLE_PROVIDERS`:
+
+```python
+OPENAI_COMPATIBLE_PROVIDERS = {
+    "openai": (DEFAULT_OPENAI_URL, ("AGENTFORGE_API_KEY", "OPENAI_API_KEY")),
+    "groq": ("https://api.groq.com/openai/v1", ("AGENTFORGE_API_KEY", "GROQ_API_KEY")),
+    "my-endpoint": ("https://llm.internal/v1", ("AGENTFORGE_API_KEY", "MY_ENDPOINT_KEY")),
+}
+```
+
+`KNOWN_PROVIDERS`, `DEFAULT_BASE_URLS`, key resolution and the CLI `--provider`
+choices all derive from that mapping. Both paths are covered by
+`tests/test_config.py`.
 
 Rules of thumb:
 
